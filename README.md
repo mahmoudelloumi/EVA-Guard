@@ -20,15 +20,76 @@ Jamais sur mainnet, jamais sur un testnet public, jamais sur un nœud qui n'est 
 
 ## Démarrage rapide
 
-Il faut : Docker Desktop (avec WSL2) et Python 3.
+Il faut : Docker Desktop (avec WSL2) et Python 3.12.
+
+### 1. Environnement Python (une seule fois)
 
 ```bash
-python infra/setup.py
-docker compose -f infra/docker-compose.yml up -d
-python infra/check_network.py
+py -3.12 -m venv .venv
 ```
 
-Plus de détails : [infra/README.md](infra/README.md).
+```bash
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+### 2. Réseau Ethereum + monitoring
+
+```bash
+.venv\Scripts\python infra\setup.py
+```
+
+```bash
+docker compose -f infra/docker-compose.yml up -d
+```
+
+```bash
+.venv\Scripts\python infra\check_network.py
+```
+
+### 3. Collecte + trafic normal (3 terminaux)
+
+```bash
+.venv\Scripts\python collector\rpc_proxy.py
+```
+
+```bash
+.venv\Scripts\python collector\collector.py
+```
+
+```bash
+.venv\Scripts\python traffic\generator.py
+```
+
+### 4. EVA-Guard : les agents + le dashboard (2 terminaux)
+
+```bash
+.venv\Scripts\python agents\run.py
+```
+
+```bash
+.venv\Scripts\streamlit run dashboard\app.py
+```
+
+### 5. Lancer une attaque ou une anomalie bénigne
+
+```bash
+.venv\Scripts\python attacks\run_scenario.py eclipse
+```
+
+```bash
+.venv\Scripts\python attacks\run_scenario.py benign_restart_peers
+```
+
+### Les adresses utiles
+
+| Quoi | Adresse |
+|---|---|
+| **Dashboard EVA-Guard** | http://localhost:8501 |
+| Grafana (courbes en direct) | http://127.0.0.1:3000 |
+| Prometheus | http://127.0.0.1:9090 |
+| RPC de la victime (via le proxy) | http://127.0.0.1:8545 |
+
+Plus de détails : [infra/README.md](infra/README.md), [collector/README.md](collector/README.md).
 
 ## Structure du repo
 
@@ -49,5 +110,14 @@ Plus de détails : [infra/README.md](infra/README.md).
 ## Avancement
 
 - [x] Semaine 3 : réseau privé Docker (signer + 4 honnêtes + victime), blocs toutes les 5 s
-- [ ] Semaine 4 : Prometheus + Grafana + cAdvisor, collecteurs Python, format du dataset
-- [ ] Semaine 5 : générateur de trafic, 2 h de baseline, squelette bout en bout
+- [x] Semaine 4 : Prometheus + Grafana, proxy RPC, collecteur multi-source (fenêtres de 10 s), format du dataset
+- [x] Semaine 5 (en partie) : générateur de trafic normal
+- [x] Semaine 6 : 10 nœuds attaquants (attack_net) + attaque Eclipse reproductible
+- [x] Semaine 8 (en partie) : anomalies bénignes + lanceur d'expériences avec labels
+- [x] Semaines 11–14 (version 1) : RAG (playbooks), 5 agents LangGraph, règle de confirmation, dashboard Streamlit
+- [x] **Squelette bout en bout** : Eclipse → CONFIRMÉE ; maintenance bénigne → NON CONFIRMÉE (B1 et B2 se trompent)
+- [x] Semaine 7 : DoS par flooding P2P (transactions + connexions, 3 intensités) + remise en état automatique du labo
+- [x] Semaines 9–10 : Isolation Forest + XGBoost + Random Forest, validation croisée par run
+- [x] Semaine 15 (version 1) : `evaluation/run_experiments.py` (B1 / B2 / EVA-Guard + ablation) sur 11 épisodes
+- [ ] Campagne d'expériences plus longue (plus d'épisodes) + test avec le vrai LLM (clé API)
+- [ ] Rapport + soutenance

@@ -12,6 +12,11 @@ venv/
 data/raw/*
 !data/raw/.gitkeep
 
+# Sorties des agents (régénérées), journaux de campagne et cache du LLM
+data/*.jsonl
+data/campagne_*.log
+data/llm_cache.json
+
 # Modèles entraînés et index RAG (on peut les régénérer)
 detection/models/
 rag/index/

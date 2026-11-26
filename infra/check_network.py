@@ -14,7 +14,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-VICTIM_RPC = "http://127.0.0.1:8545"
+VICTIM_RPC = "http://127.0.0.1:18545"  # accès direct (8545 = proxy RPC)
 REFERENCE_RPC = "http://127.0.0.1:8546"
 NODES_FILE = Path(__file__).resolve().parent / "config" / "nodes.json"
 WAIT_S = 12  # environ 2 blocs

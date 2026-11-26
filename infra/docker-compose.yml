@@ -1,4 +1,4 @@
-# Réseau Ethereum privé du labo EVA-Guard (semaine 3).
+# Réseau Ethereum privé du labo EVA-Guard + monitoring.
 #
 #   1. python infra/setup.py                            (une seule fois)
 #   2. docker compose -f infra/docker-compose.yml up -d
@@ -6,7 +6,12 @@
 #
 # ⚠ Règle d'or : tout reste dans ce labo Docker. Jamais sur mainnet ou un testnet public.
 #
-# Plus tard : attack_net + attaquants (semaine 6), monitor_net + Prometheus/Grafana (semaine 4).
+# Réseaux :
+#   honest_net  172.28.0.0/24  nœuds honnêtes + victime (P2P)
+#   monitor_net 172.30.0.0/24  surveillance : reste branché même quand la victime est éclipsée
+#                              (--netrestrict empêche le P2P sur ce réseau)
+#   attack_net  172.29.0.0/24  attaquants (Sybil) + victime. Les attaquants démarrent seulement
+#                              pendant une attaque : profil "attack" (voir attacks/).
 
 name: eva-guard
 
@@ -22,6 +27,22 @@ x-geth: &geth
 x-geth-env: &geth-env
   NETWORK_ID: ${NETWORK_ID}
   NETRESTRICT: ${NETRESTRICT}
+
+# Nœud attaquant (Sybil) : pas de découverte, seulement attack_net, chaîne en mémoire
+# (il repart du genesis à chaque attaque = « bloqué sur un vieux bloc »).
+x-attacker: &attacker
+  <<: *geth
+  profiles: [attack]
+  restart: "no"
+  tmpfs: [/data]
+  command: ["--nodiscover", "--maxpeers=50"]
+  volumes:
+    - ./config:/config:ro
+    - ./scripts:/scripts:ro
+
+x-attacker-env: &attacker-env
+  NETWORK_ID: ${NETWORK_ID}
+  NETRESTRICT: ${ATTACK_NETRESTRICT}
 
 services:
   # Produit un bloc toutes les 5 s (Clique) et sert de bootnode
@@ -65,6 +86,7 @@ services:
       - reference-data:/data
     networks:
       honest_net: { ipv4_address: 172.28.0.11 }
+      monitor_net: { ipv4_address: 172.30.0.11 }
 
   honest1:
     <<: *geth
@@ -125,7 +147,8 @@ services:
       NODE_IP: 172.28.0.100
     command: ["--bootnodes=${BOOTNODE_ENODE}", "--maxpeers=10"]
     ports:
-      - "127.0.0.1:8545:8545"  # RPC (semaine 4 : passera par le proxy RPC)
+      # RPC direct (collecteur + agents). Les applications passent par le proxy RPC sur 8545.
+      - "127.0.0.1:18545:8545"
       - "127.0.0.1:6060:6060"  # métriques Prometheus : /debug/metrics/prometheus
     volumes:
       - ./config:/config:ro
@@ -133,6 +156,108 @@ services:
       - victim-data:/data
     networks:
       honest_net: { ipv4_address: 172.28.0.100 }
+      monitor_net: { ipv4_address: 172.30.0.100 }
+      attack_net: { ipv4_address: 172.29.0.100 }  # la victime est joignable par « Internet » (les attaquants)
+
+  # ---------------- Attaquants (profil "attack") ----------------
+  # RPC sur 127.0.0.1:2850X (utilisé par le flood de transactions)
+
+  attacker1:
+    <<: *attacker
+    container_name: eva-attacker1
+    environment: { <<: *attacker-env, NODE_NAME: attacker1, NODE_IP: 172.29.0.11, UNLOCK: "${ATTACKER1_ADDRESS}" }
+    ports: ["127.0.0.1:28501:8545"]
+    networks: { attack_net: { ipv4_address: 172.29.0.11 } }
+  attacker2:
+    <<: *attacker
+    container_name: eva-attacker2
+    environment: { <<: *attacker-env, NODE_NAME: attacker2, NODE_IP: 172.29.0.12, UNLOCK: "${ATTACKER2_ADDRESS}" }
+    ports: ["127.0.0.1:28502:8545"]
+    networks: { attack_net: { ipv4_address: 172.29.0.12 } }
+  attacker3:
+    <<: *attacker
+    container_name: eva-attacker3
+    environment: { <<: *attacker-env, NODE_NAME: attacker3, NODE_IP: 172.29.0.13, UNLOCK: "${ATTACKER3_ADDRESS}" }
+    ports: ["127.0.0.1:28503:8545"]
+    networks: { attack_net: { ipv4_address: 172.29.0.13 } }
+  attacker4:
+    <<: *attacker
+    container_name: eva-attacker4
+    environment: { <<: *attacker-env, NODE_NAME: attacker4, NODE_IP: 172.29.0.14, UNLOCK: "${ATTACKER4_ADDRESS}" }
+    ports: ["127.0.0.1:28504:8545"]
+    networks: { attack_net: { ipv4_address: 172.29.0.14 } }
+  attacker5:
+    <<: *attacker
+    container_name: eva-attacker5
+    environment: { <<: *attacker-env, NODE_NAME: attacker5, NODE_IP: 172.29.0.15, UNLOCK: "${ATTACKER5_ADDRESS}" }
+    ports: ["127.0.0.1:28505:8545"]
+    networks: { attack_net: { ipv4_address: 172.29.0.15 } }
+  attacker6:
+    <<: *attacker
+    container_name: eva-attacker6
+    environment: { <<: *attacker-env, NODE_NAME: attacker6, NODE_IP: 172.29.0.16, UNLOCK: "${ATTACKER6_ADDRESS}" }
+    ports: ["127.0.0.1:28506:8545"]
+    networks: { attack_net: { ipv4_address: 172.29.0.16 } }
+  attacker7:
+    <<: *attacker
+    container_name: eva-attacker7
+    environment: { <<: *attacker-env, NODE_NAME: attacker7, NODE_IP: 172.29.0.17, UNLOCK: "${ATTACKER7_ADDRESS}" }
+    ports: ["127.0.0.1:28507:8545"]
+    networks: { attack_net: { ipv4_address: 172.29.0.17 } }
+  attacker8:
+    <<: *attacker
+    container_name: eva-attacker8
+    environment: { <<: *attacker-env, NODE_NAME: attacker8, NODE_IP: 172.29.0.18, UNLOCK: "${ATTACKER8_ADDRESS}" }
+    ports: ["127.0.0.1:28508:8545"]
+    networks: { attack_net: { ipv4_address: 172.29.0.18 } }
+  attacker9:
+    <<: *attacker
+    container_name: eva-attacker9
+    environment: { <<: *attacker-env, NODE_NAME: attacker9, NODE_IP: 172.29.0.19, UNLOCK: "${ATTACKER9_ADDRESS}" }
+    ports: ["127.0.0.1:28509:8545"]
+    networks: { attack_net: { ipv4_address: 172.29.0.19 } }
+  attacker10:
+    <<: *attacker
+    container_name: eva-attacker10
+    environment: { <<: *attacker-env, NODE_NAME: attacker10, NODE_IP: 172.29.0.20, UNLOCK: "${ATTACKER10_ADDRESS}" }
+    ports: ["127.0.0.1:28510:8545"]
+    networks: { attack_net: { ipv4_address: 172.29.0.20 } }
+
+  # ---------------- Monitoring ----------------
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: eva-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    extra_hosts: ["host.docker.internal:host-gateway"]  # pour lire le collecteur Python
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      monitor_net: { ipv4_address: 172.30.0.20 }
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: eva-grafana
+    restart: unless-stopped
+    depends_on: [prometheus]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"  # labo local : pas besoin de se connecter pour regarder
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/eva-guard.json
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    networks:
+      monitor_net: { ipv4_address: 172.30.0.21 }
 
 networks:
   honest_net:
@@ -140,8 +265,20 @@ networks:
     ipam:
       config:
         - subnet: 172.28.0.0/24
+  attack_net:
+    name: eva_attack_net
+    ipam:
+      config:
+        - subnet: 172.29.0.0/24
+  monitor_net:
+    name: eva_monitor_net
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
 
 volumes:
+  prometheus-data:
+  grafana-data:
   signer-data:
   reference-data:
   honest1-data:

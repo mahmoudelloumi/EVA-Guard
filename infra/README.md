@@ -12,10 +12,20 @@ Pas de minage, pas de validateurs. Très léger et facile à contrôler.
 | signer | `eva-signer` | 172.28.0.10 | — | produit les blocs + bootnode |
 | reference | `eva-reference` | 172.28.0.11 | RPC 8546, métriques 6061 | donne la « vraie » hauteur |
 | honest1–3 | `eva-honest1..3` | 172.28.0.12–14 | — | nœuds honnêtes |
-| victim | `eva-victim` | 172.28.0.100 | RPC 8545, métriques 6060 | nœud surveillé (`maxpeers = 10`) |
+| victim | `eva-victim` | 172.28.0.100 | RPC direct 18545, métriques 6060 | nœud surveillé (`maxpeers = 10`) |
+| prometheus | `eva-prometheus` | 172.30.0.20 (monitor_net) | 9090 | mesure toutes les 5 s |
+| grafana | `eva-grafana` | 172.30.0.21 (monitor_net) | 3000 | courbes en direct |
 
 Les ports écoutent seulement sur `127.0.0.1` (pas visibles depuis le réseau Wi-Fi).
-Sous-réseau prévu pour les attaquants (semaine 6) : `attack_net` = 172.29.0.0/24.
+
+Le port **8545** est réservé au **proxy RPC** (`collector/rpc_proxy.py`). Les applications passent
+par lui, et il mesure chaque requête. Le collecteur, lui, lit la victime directement sur 18545.
+
+**Les réseaux :**
+- `honest_net` (172.28.0.0/24) : nœuds honnêtes + victime ;
+- `monitor_net` (172.30.0.0/24) : victime, référence, Prometheus, Grafana. Il reste branché même
+  quand la victime est éclipsée. `--netrestrict` interdit le P2P sur ce réseau ;
+- `attack_net` (172.29.0.0/24) : les attaquants (semaine 6).
 
 ## Commandes utiles
 

@@ -168,14 +168,16 @@ def write_genesis(signer: str, funded: list[str]):
     (CONFIG_DIR / "genesis.json").write_text(json.dumps(genesis, indent=2), encoding="utf-8")
 
 
-def write_env(signer: str, bootnode_enode: str):
+def write_env(accounts: dict, bootnode_enode: str):
+    attackers = "".join(f"ATTACKER{i}_ADDRESS={a}\n" for i, a in enumerate(accounts["attackers"], start=1))
     ENV_FILE.write_text(
         "# Genere par infra/setup.py : ne pas modifier a la main\n"
         f"GETH_IMAGE={GETH_IMAGE}\n"
         f"NETWORK_ID={CHAIN_ID}\n"
-        f"SIGNER_ADDRESS={signer}\n"
+        f"SIGNER_ADDRESS={accounts['signer']}\n"
         f"BOOTNODE_ENODE={bootnode_enode}\n"
-        f"NETRESTRICT={HONEST_SUBNET},{ATTACK_SUBNET}\n",
+        f"NETRESTRICT={HONEST_SUBNET},{ATTACK_SUBNET}\n"
+        f"ATTACK_NETRESTRICT={ATTACK_SUBNET}\n" + attackers,
         encoding="utf-8",
     )
 
@@ -185,11 +187,15 @@ def main():
     parser.add_argument("--force", action="store_true", help="efface et recrée toute la config")
     args = parser.parse_args()
 
+    if CONFIG_DIR.exists() and not args.force:
+        # Les clés existent déjà : on remet seulement le .env à jour (sans toucher aux clés)
+        accounts = json.loads((CONFIG_DIR / "accounts.json").read_text(encoding="utf-8"))
+        nodes = json.loads((CONFIG_DIR / "nodes.json").read_text(encoding="utf-8"))
+        write_env(accounts, nodes["signer"]["enode"])
+        print("La config existe déjà (infra/config/) : infra/.env mis à jour, clés inchangées.")
+        print("Pour tout recréer : python infra/setup.py --force")
+        return
     if CONFIG_DIR.exists() or ENV_FILE.exists():
-        if not args.force:
-            print("La config existe déjà (infra/config/). Rien à faire.")
-            print("Pour tout recréer : python infra/setup.py --force")
-            return
         shutil.rmtree(CONFIG_DIR, ignore_errors=True)
         ENV_FILE.unlink(missing_ok=True)
 
@@ -212,7 +218,7 @@ def main():
     write_genesis(signer, addresses)
 
     print("4/4 infra/.env pour docker-compose...")
-    write_env(signer, nodes["signer"]["enode"])
+    write_env(accounts, nodes["signer"]["enode"])
 
     print()
     print(f"OK. Signer : {signer}")

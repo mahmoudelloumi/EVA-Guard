@@ -6,6 +6,7 @@
 #   NODE_IP      IP du nœud dans honest_net (annoncée aux autres pairs)
 #   NETWORK_ID   id du réseau privé
 #   NETRESTRICT  sous-réseaux autorisés pour le P2P (le labo seulement)
+#   UNLOCK       (optionnel) adresse du compte à déverrouiller (attaquants : flood de transactions)
 # Les options propres à chaque nœud arrivent dans "$@" (champ "command:").
 set -eu
 
@@ -30,4 +31,5 @@ exec geth \
   --http --http.addr 0.0.0.0 --http.port 8545 --http.vhosts '*' \
   --http.api eth,net,web3,admin,txpool,debug \
   --metrics --metrics.addr 0.0.0.0 --metrics.port 6060 \
+  ${UNLOCK:+--unlock=$UNLOCK --password=/config/password.txt --keystore=/config/keystore --allow-insecure-unlock} \
   "$@"

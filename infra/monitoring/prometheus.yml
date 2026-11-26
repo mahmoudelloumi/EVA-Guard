@@ -1,0 +1,20 @@
+# Prometheus du labo EVA-Guard : mesure toutes les 5 s.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  # Métriques internes de Geth (P2P, chaîne, txpool, CPU du processus)
+  - job_name: geth
+    metrics_path: /debug/metrics/prometheus
+    static_configs:
+      - targets: ["victim:6060"]
+        labels: { node: victim }
+      - targets: ["reference:6060"]
+        labels: { node: reference }
+
+  # Les features calculées par le collecteur Python (collector/collector.py)
+  - job_name: eva-collector
+    static_configs:
+      - targets: ["host.docker.internal:9101"]
+        labels: { node: victim }

@@ -1,0 +1,145 @@
+{
+  "n_windows": 100,
+  "features": {
+    "peers": {
+      "mean": 5.0,
+      "std": 0.0,
+      "std_eff": 1
+    },
+    "peers_inbound": {
+      "mean": 2.0,
+      "std": 2.9652,
+      "std_eff": 2.9652
+    },
+    "peer_subnets": {
+      "mean": 1.0,
+      "std": 0.0,
+      "std_eff": 1
+    },
+    "known_honest_ratio": {
+      "mean": 1.0,
+      "std": 0.0,
+      "std_eff": 0.1
+    },
+    "unknown_peers": {
+      "mean": 0.0,
+      "std": 0.0,
+      "std_eff": 1
+    },
+    "peers_added": {
+      "mean": 0.0,
+      "std": 0.0,
+      "std_eff": 1
+    },
+    "peers_removed": {
+      "mean": 0.0,
+      "std": 0.0,
+      "std_eff": 1
+    },
+    "p2p_dials_rate": {
+      "mean": 0.0,
+      "std": 0.0,
+      "std_eff": 0.2
+    },
+    "p2p_serves_rate": {
+      "mean": 0.0,
+      "std": 0.0,
+      "std_eff": 0.2
+    },
+    "p2p_ingress_bps": {
+      "mean": 444.80724999999995,
+      "std": 190.98630809999995,
+      "std_eff": 300
+    },
+    "p2p_egress_bps": {
+      "mean": 477.58995000000004,
+      "std": 188.57804679000003,
+      "std_eff": 300
+    },
+    "txpool_pending": {
+      "mean": 2.5,
+      "std": 2.2239,
+      "std_eff": 5
+    },
+    "txpool_queued": {
+      "mean": 0.0,
+      "std": 0.0,
+      "std_eff": 5
+    },
+    "height_victim": {
+      "mean": 537.0,
+      "std": 130.4688,
+      "std_eff": 130.4688
+    },
+    "height_ref": {
+      "mean": 537.0,
+      "std": 130.4688,
+      "std_eff": 130.4688
+    },
+    "sync_lag": {
+      "mean": 0.0,
+      "std": 0.0,
+      "std_eff": 1
+    },
+    "secs_since_block": {
+      "mean": 0.0,
+      "std": 0.0,
+      "std_eff": 3
+    },
+    "block_import_ms": {
+      "mean": 7.6855,
+      "std": 0.2173491599999991,
+      "std_eff": 5
+    },
+    "cpu_pct": {
+      "mean": 1.20435,
+      "std": 0.3934820399999999,
+      "std_eff": 2
+    },
+    "mem_mb": {
+      "mean": 76.87105,
+      "std": 16.430247330000004,
+      "std_eff": 20
+    },
+    "net_rx_bps": {
+      "mean": 4419.0049500000005,
+      "std": 1401.3681236099999,
+      "std_eff": 2000
+    },
+    "net_tx_bps": {
+      "mean": 24524.413200000003,
+      "std": 1287.0326061599997,
+      "std_eff": 5000
+    },
+    "rpc_rps": {
+      "mean": 3.1494999999999997,
+      "std": 1.8384239999999998,
+      "std_eff": 1.8384239999999998
+    },
+    "rpc_p50_ms": {
+      "mean": 2.05,
+      "std": 0.08895600000000008,
+      "std_eff": 2
+    },
+    "rpc_p95_ms": {
+      "mean": 2.605,
+      "std": 0.22238999999999987,
+      "std_eff": 3
+    },
+    "rpc_error_rate": {
+      "mean": 0.0,
+      "std": 0.0,
+      "std_eff": 0.02
+    },
+    "rpc_heavy_ratio": {
+      "mean": 0.04085,
+      "std": 0.06056420999999999,
+      "std_eff": 0.1
+    },
+    "victim_up": {
+      "mean": 1.0,
+      "std": 0.0,
+      "std_eff": 0.1
+    }
+  }
+}

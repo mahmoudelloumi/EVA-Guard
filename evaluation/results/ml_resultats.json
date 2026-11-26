@@ -1,0 +1,81 @@
+{
+  "n_fenetres": 385,
+  "n_groupes": 23,
+  "features": [
+    "peers",
+    "known_honest_ratio",
+    "unknown_peers",
+    "peers_added",
+    "peers_removed",
+    "p2p_dials_rate",
+    "p2p_serves_rate",
+    "p2p_ingress_bps",
+    "txpool_pending",
+    "sync_lag",
+    "secs_since_block",
+    "block_import_ms",
+    "cpu_pct",
+    "mem_mb",
+    "rpc_rps",
+    "rpc_p95_ms",
+    "rpc_error_rate",
+    "rpc_heavy_ratio"
+  ],
+  "isolation_forest": {
+    "precision": 0.911,
+    "recall": 0.593,
+    "f1": 0.718,
+    "taux_alerte_fenetres_normales": 0.0,
+    "taux_alerte_fenetres_benignes": 0.014
+  },
+  "xgboost": {
+    "f1_macro": 0.657,
+    "classes": [
+      "dos_p2p",
+      "eclipse",
+      "normal"
+    ],
+    "matrice_confusion": [
+      [
+        43,
+        1,
+        14
+      ],
+      [
+        2,
+        7,
+        19
+      ],
+      [
+        24,
+        0,
+        275
+      ]
+    ]
+  },
+  "random_forest": {
+    "f1_macro": 0.857,
+    "classes": [
+      "dos_p2p",
+      "eclipse",
+      "normal"
+    ],
+    "matrice_confusion": [
+      [
+        54,
+        3,
+        1
+      ],
+      [
+        5,
+        16,
+        7
+      ],
+      [
+        2,
+        0,
+        297
+      ]
+    ]
+  }
+}
