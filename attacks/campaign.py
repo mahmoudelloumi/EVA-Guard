@@ -7,7 +7,7 @@ Ce script :
   3. survit aux erreurs : un run raté est noté, le labo est remis en état, et on continue ;
   4. écrit un journal dans data/campagne_<date>.log.
 
-Plan par défaut (72 runs, ~7 min chacun, ~8 h 30) :
+Plan par défaut (66 runs, ~7 min chacun, ~7 h 30) :
   attaques : eclipse (4, 6, 10 attaquants) x4 · dos_tx (faible, moyenne, forte) x3 · dos_conn (idem) x3
   bénins   : restart_peers, restart_victim, tx_burst, cpu, indexer : x6 chacun
   normal   : x6
@@ -82,6 +82,7 @@ def main():
     parser.add_argument("--active", type=float, default=150)
     parser.add_argument("--post", type=float, default=120)
     parser.add_argument("--seed", type=int, default=2026)
+    parser.add_argument("--start", type=int, default=1, help="reprendre au run n° N (même ordre grâce à --seed)")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
@@ -89,12 +90,13 @@ def main():
     plan = BASE_PLAN[:]
     rng.shuffle(plan)
     plan = plan[: max(1, round(len(plan) * args.scale))]
+    numbered = list(enumerate(plan, 1))[args.start - 1:]  # (numéro dans la campagne, run)
     per_run = args.pre + args.active + args.post + 45  # + remise en état et pause
-    total = timedelta(seconds=per_run * len(plan))
-    print(f"Campagne : {len(plan)} runs, ~{per_run / 60:.1f} min par run, durée ~{total} "
-          f"(fin vers {(datetime.now() + total):%H:%M})")
+    total = timedelta(seconds=per_run * len(numbered))
+    print(f"Campagne : runs {args.start} à {len(plan)} ({len(numbered)} runs), ~{per_run / 60:.1f} min par run, "
+          f"durée ~{total} (fin vers {(datetime.now() + total):%H:%M})")
     if args.dry_run:
-        for i, (s, opts) in enumerate(plan, 1):
+        for i, (s, opts) in numbered:
             print(f"  {i:2d}. {s} {opts or ''}")
         return
 
@@ -111,7 +113,7 @@ def main():
     try:
         stack.ensure()
         time.sleep(30)  # quelques fenêtres normales avant de commencer
-        for i, (scenario, opts) in enumerate(plan, 1):
+        for i, (scenario, opts) in numbered:
             stack.ensure()  # relance la collecte ou le trafic s'ils sont tombés
             run_args = SimpleNamespace(scenario=scenario, pre=args.pre, active=args.active, post=args.post,
                                        attackers=opts.get("attackers", 10), intensity=opts.get("intensity", ""))

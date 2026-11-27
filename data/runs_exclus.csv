@@ -5,3 +5,4 @@ dos_conn_20261126_194814,"ancienne version du flood de connexions (admin_addPeer
 benign_restart_peers_20261126_190851,"ancienne version de la maintenance (redémarrage < 10 s, invisible à 10 s de résolution)"
 benign_restart_victim_20261126_203501,"test court ; ancienne version (redémarrage < 10 s, invisible à 10 s de résolution)"
 benign_indexer_20261126_203651,"test court ; l'arrêt de l'indexeur a planté (bug corrigé), il a continué après le run"
+dos_tx_20261127_024147,"run 57 de la campagne interrompu (PC éteint pendant la phase post, pas de remise en état)"

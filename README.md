@@ -118,6 +118,7 @@ Plus de détails : [infra/README.md](infra/README.md), [collector/README.md](col
 - [x] **Squelette bout en bout** : Eclipse → CONFIRMÉE ; maintenance bénigne → NON CONFIRMÉE (B1 et B2 se trompent)
 - [x] Semaine 7 : DoS par flooding P2P (transactions + connexions, 3 intensités) + remise en état automatique du labo
 - [x] Semaines 9–10 : Isolation Forest + XGBoost + Random Forest, validation croisée par run
-- [x] Semaine 15 (version 1) : `evaluation/run_experiments.py` (B1 / B2 / EVA-Guard + ablation) sur 11 épisodes
-- [ ] Campagne d'expériences plus longue (plus d'épisodes) + test avec le vrai LLM (clé API)
+- [x] Semaine 15 : `evaluation/run_experiments.py` (B1 / B2 / EVA-Guard + ablation)
+- [x] Campagne d'une nuit : 66 runs, **79 épisodes** → EVA-Guard : Recall 1,00, FPR 0,05 (B1 : FPR 0,88)
+- [ ] Test avec le vrai LLM (clé API ou modèle local)
 - [ ] Rapport + soutenance

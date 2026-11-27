@@ -35,8 +35,19 @@ Relancer la collecte et les scénarios (voir le README principal), puis :
 .venv\Scripts\python attacks\run_scenario.py eclipse --repeat 5
 ```
 
-## Volume actuel (26/11/2026)
+## Volume actuel (27/11/2026, après la campagne d'une nuit)
 
-~440 fenêtres (~1 h 15), 11 épisodes valides : 2 Eclipse, 2 DoS transactions (forte, faible),
-3 DoS connexions (faible, moyenne, forte), 2 maintenances de pairs, 1 pic de transactions, 1 charge CPU.
-Le plan vise plus : ≥ 2 h de normal, 15–20 runs par attaque, ~10 runs par anomalie bénigne.
+2 990 fenêtres utilisables (~8 h 20), dont 1 170 fenêtres normales saines pour la baseline.
+79 épisodes valides pour l'évaluation :
+
+| Type | Épisodes |
+|---|---|
+| Eclipse (4, 6, 10 attaquants) | 14 |
+| DoS transactions (faible, moyenne, forte) | 11 |
+| DoS connexions (faible, moyenne, forte) | 12 |
+| Maintenance de pairs / de la victime | 8 / 7 |
+| Pic de transactions / charge CPU / indexeur | 7 / 7 / 7 |
+| Normal | 6 |
+
+La campagne a été coupée une fois (PC éteint au run 57) : le run interrompu est dans `runs_exclus.csv`,
+et la campagne a repris au run 57 (`--start 57`). 66 runs sur 66 ont fini, 0 échec.

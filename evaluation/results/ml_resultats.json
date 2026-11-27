@@ -1,6 +1,6 @@
 {
-  "n_fenetres": 385,
-  "n_groupes": 23,
+  "n_fenetres": 2990,
+  "n_groupes": 165,
   "features": [
     "peers",
     "known_honest_ratio",
@@ -22,14 +22,14 @@
     "rpc_heavy_ratio"
   ],
   "isolation_forest": {
-    "precision": 0.911,
-    "recall": 0.593,
-    "f1": 0.718,
-    "taux_alerte_fenetres_normales": 0.0,
-    "taux_alerte_fenetres_benignes": 0.014
+    "precision": 0.684,
+    "recall": 0.224,
+    "f1": 0.338,
+    "taux_alerte_fenetres_normales": 0.015,
+    "taux_alerte_fenetres_benignes": 0.0
   },
   "xgboost": {
-    "f1_macro": 0.657,
+    "f1_macro": 0.971,
     "classes": [
       "dos_p2p",
       "eclipse",
@@ -37,24 +37,24 @@
     ],
     "matrice_confusion": [
       [
-        43,
-        1,
-        14
-      ],
-      [
-        2,
+        315,
         7,
-        19
+        8
       ],
       [
-        24,
+        4,
+        195,
+        10
+      ],
+      [
+        1,
         0,
-        275
+        2450
       ]
     ]
   },
   "random_forest": {
-    "f1_macro": 0.857,
+    "f1_macro": 0.972,
     "classes": [
       "dos_p2p",
       "eclipse",
@@ -62,19 +62,19 @@
     ],
     "matrice_confusion": [
       [
-        54,
-        3,
-        1
-      ],
-      [
-        5,
-        16,
+        315,
+        8,
         7
       ],
       [
-        2,
+        4,
+        196,
+        9
+      ],
+      [
+        1,
         0,
-        297
+        2450
       ]
     ]
   }

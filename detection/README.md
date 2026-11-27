@@ -21,22 +21,24 @@ Les fenêtres hors expérience sont groupées par blocs de 5 min.
 Sinon, des fenêtres voisines du même run seraient dans le train ET dans le test : c'est une **fuite de données**,
 et les résultats seraient trop beaux et faux.
 
-## Premiers résultats (385 fenêtres, 23 groupes — à refaire avec plus de données)
+## Résultats (2 990 fenêtres, 165 groupes, après la campagne)
 
 | Modèle | Résultat (validation croisée par run) |
 |---|---|
-| Isolation Forest | précision 0,91 · recall 0,59 (par fenêtre) · alerte sur 1,4 % des fenêtres bénignes |
-| Random Forest | F1 macro 0,86 (dos_p2p 0,91 · eclipse 0,68 · normal 0,98) |
-| XGBoost | F1 macro 0,66 (peu de données pour lui) |
+| Isolation Forest | précision 0,68 · recall 0,22 (par fenêtre) · alerte sur 1,5 % des fenêtres normales |
+| Random Forest | F1 macro 0,97 (dos_p2p 0,97 · eclipse 0,95 · normal 1,00) |
+| XGBoost | F1 macro 0,97 (dos_p2p 0,97 · eclipse 0,95 · normal 1,00) |
 
-Le recall par fenêtre est bas pour une raison simple : les premières fenêtres d'une attaque sont étiquetées
-« attaque » alors que l'effet n'est pas encore visible (ex. l'Eclipse met ~40 s à couper les pairs honnêtes).
+Avec plus de données, XGBoost et Random Forest deviennent très bons. Mais attention : ils sont
+**supervisés**, ils ne reconnaissent que les attaques qu'ils ont déjà vues. L'Isolation Forest, lui, n'a
+jamais vu d'attaque : son recall par fenêtre est bas, parce que les attaques faibles (DoS « faible »)
+et le début des attaques ressemblent beaucoup au normal (ex. l'Eclipse met ~40 s à couper les pairs honnêtes).
 
 ## z-score ou Isolation Forest pour B1 ?
 
 - **z-score** (défaut, « moyenne + 3σ » comme dans le plan) : très sensible. Il détecte vite (~9 s),
   mais il sonne aussi sur les anomalies bénignes : c'est le cas que EVA-Guard doit corriger.
-- **Isolation Forest** : plus prudent. Sur nos 4 anomalies bénignes, il ne sonne pas,
-  mais il détecte plus tard (~23 s).
+- **Isolation Forest** : plus prudent. Il sonne sur 7 des 42 non-attaques (au lieu de 37),
+  mais il rate 11 attaques sur 37 et détecte plus tard (~37 s).
 
 Les deux sont comparés dans `evaluation/results/comparaison.md`.

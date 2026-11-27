@@ -26,7 +26,9 @@ Options utiles : `--pre 60 --active 120 --post 120`, `--attackers 6`, `--repeat 
 .venv\Scripts\python attacks\campaign.py
 ```
 
-66 runs dans un ordre aléatoire (graine fixe), ~7 h 30. Le script lance lui-même la collecte et le trafic,
+66 runs dans un ordre aléatoire (graine fixe), ~7 h 30. Si elle est coupée (PC éteint…), on reprend
+au bon run avec `--start N` (le même ordre grâce à la graine), après avoir ajouté le run interrompu dans
+`data/runs_exclus.csv`. Le script lance lui-même la collecte et le trafic,
 survit aux erreurs et écrit un journal dans `data/campagne_<date>.log`. Ensuite : recalculer la baseline,
 réentraîner le ML et lancer l'évaluation (voir `evaluation/README.md`).
 
