@@ -7,8 +7,12 @@ puis on calcule les métriques par épisode (evaluation/metrics.py).
 Sorties :
     evaluation/results/comparaison.csv   (une ligne par variante et par système)
     evaluation/results/comparaison.md    (le même tableau, prêt pour le rapport)
+Avec un vrai LLM (EVA_LLM=ollama ou claude), les fichiers s'appellent comparaison_llm.* et
+on ajoute la variante « sans RAG » (le LLM sans les documents).
 
-Usage : python evaluation/run_experiments.py
+Usage :
+    python evaluation/run_experiments.py                       # mode règles (sans LLM)
+    set EVA_LLM=ollama & python evaluation/run_experiments.py  # LLM local (Ollama)
 """
 
 import os
@@ -41,6 +45,10 @@ VARIANTS = {
     "sans SYS": {"detector": "zscore", "sources_off": ("SYS",)},
     "sans RPC": {"detector": "zscore", "sources_off": ("RPC",)},
 }
+WITH_LLM = os.environ["EVA_LLM"] != "off"
+if WITH_LLM:
+    VARIANTS["sans RAG"] = {"detector": "zscore", "rag": False}
+NAME = "comparaison_llm" if WITH_LLM else "comparaison"
 
 
 def main():
@@ -54,10 +62,10 @@ def main():
         m.insert(0, "variante", name)
         m.insert(1, "épisodes", len(ep))
         rows.append(m)
-    table = pd.concat(rows, ignore_index=True)
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    table.to_csv(RESULTS / "comparaison.csv", index=False)
-    (RESULTS / "comparaison.md").write_text(table.to_markdown(index=False), encoding="utf-8")
+        table = pd.concat(rows, ignore_index=True)  # écrit après chaque variante (on voit l'avancement)
+        RESULTS.mkdir(parents=True, exist_ok=True)
+        table.to_csv(RESULTS / f"{NAME}.csv", index=False)
+        (RESULTS / f"{NAME}.md").write_text(table.to_markdown(index=False), encoding="utf-8")
     pd.set_option("display.width", 250)
     print(table.to_string(index=False))
 

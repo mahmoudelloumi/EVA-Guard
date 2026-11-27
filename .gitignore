@@ -12,10 +12,10 @@ venv/
 data/raw/*
 !data/raw/.gitkeep
 
-# Sorties des agents (régénérées), journaux de campagne et cache du LLM
+# Sorties des agents (régénérées) et journaux de campagne
+# (data/llm_cache.json est gardé : les réponses du LLM, pour rejouer les résultats sans Ollama)
 data/*.jsonl
 data/campagne_*.log
-data/llm_cache.json
 
 # Modèles entraînés et index RAG (on peut les régénérer)
 detection/models/

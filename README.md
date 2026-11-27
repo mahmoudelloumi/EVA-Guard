@@ -120,5 +120,5 @@ Plus de détails : [infra/README.md](infra/README.md), [collector/README.md](col
 - [x] Semaines 9–10 : Isolation Forest + XGBoost + Random Forest, validation croisée par run
 - [x] Semaine 15 : `evaluation/run_experiments.py` (B1 / B2 / EVA-Guard + ablation)
 - [x] Campagne d'une nuit : 66 runs, **79 épisodes** → EVA-Guard : Recall 1,00, FPR 0,05 (B1 : FPR 0,88)
-- [ ] Test avec le vrai LLM (clé API ou modèle local)
+- [x] Vrai LLM **local** (Ollama, llama3.1:8b, gratuit) : B2 = B1 (le LLM seul est trop sûr de lui) ; EVA-Guard : Recall 1,00, FPR 0,00 ; sans RAG : Recall 0,70
 - [ ] Rapport + soutenance

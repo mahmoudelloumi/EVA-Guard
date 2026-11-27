@@ -62,9 +62,29 @@ Options d'**ablation** (étude ablative) : `--no-rag`, `--k 2`, `--sources-off S
 
 ## Le LLM (agent 2)
 
-- Avec une clé API Anthropic (`ANTHROPIC_API_KEY`), l'agent 2 appelle Claude avec les documents trouvés par le RAG.
-  La sortie est un JSON garanti par un schéma (structured outputs).
-  Le modèle par défaut est `claude-opus-5-5`. Pour un modèle moins cher : `EVA_LLM_MODEL=claude-haiku-5-5`.
-- Les réponses sont mises en cache dans `data/llm_cache.json` : rejouer les expériences ne coûte rien de plus.
-- Sans clé, sans Internet, ou avec `EVA_LLM=off` : l'agent 2 passe en **mode règles** (un petit système expert).
-  Le reste du système marche pareil.
+La variable `EVA_LLM` choisit le LLM :
+
+| `EVA_LLM` | LLM | Coût | Données |
+|---|---|---|---|
+| `ollama` | **local** avec Ollama (défaut `llama3.1:8b`, autre : `EVA_OLLAMA_MODEL`) | gratuit | rien ne sort du PC |
+| `claude` | Claude par l'API (clé dans `ANTHROPIC_API_KEY`, modèle `EVA_LLM_MODEL`, défaut `claude-opus-5-5`) | payant | envoyées à l'API |
+| `off` | pas de LLM : **mode règles** (un petit système expert) | gratuit | — |
+| `auto` (défaut) | Claude si une clé existe, sinon Ollama s'il tourne, sinon les règles | | |
+
+- Dans les deux modes LLM, le modèle reçoit les documents trouvés par le RAG, et sa sortie est un JSON
+  forcé par un schéma (hypothèse, confiance, explication, preuves à vérifier).
+- Garde-fou : une hypothèse ou une preuve inconnue renvoyée par le LLM est écartée.
+- **Cache** (`data/llm_cache.json`) par « signature » d'alerte : les 3 features les plus anormales et leur niveau
+  (< 5σ, 5–10σ, 10–30σ, > 30σ). Deux alertes de même signature reçoivent la même réponse.
+  Avec Ollama sur notre PC (RTX 3050 4 Go), un appel prend ~20 s : la signature ramène ~900 appels à ~175.
+- Si le LLM ne répond pas (serveur arrêté, pas de clé…), l'agent passe en mode règles. Le reste marche pareil.
+
+Lancer Ollama (déjà installé) puis EVA-Guard avec le LLM local :
+
+```powershell
+ollama serve
+```
+
+```powershell
+$env:EVA_LLM="ollama"; .venv\Scripts\python agents\run.py
+```
