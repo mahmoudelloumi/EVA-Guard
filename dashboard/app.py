@@ -74,7 +74,7 @@ def live_tab(records):
     for y, r, col, name in courbes:
         fig.add_trace(go.Scatter(x=df["time"], y=df[y], name=name, mode="lines"), row=r, col=col)
     fig.update_layout(height=620, showlegend=False, margin=dict(t=40, b=10, l=10, r=10))
-    st.plotly_chart(fig, use_container_width=True, key="courbes")
+    st.plotly_chart(fig, width="stretch", key="courbes")
 
     st.subheader("Qui crie « attaque » ?")
     tl = go.Figure()
@@ -89,7 +89,7 @@ def live_tab(records):
                      annotation_text=f"phase active : {active['scenario'].iloc[-1]}", annotation_position="top left")
     tl.update_layout(height=230, showlegend=False, margin=dict(t=30, b=10, l=10, r=10),
                      xaxis=dict(range=[df["time"].min(), df["time"].max()]))
-    st.plotly_chart(tl, use_container_width=True, key="timeline")
+    st.plotly_chart(tl, width="stretch", key="timeline")
 
 
 def incident_tab(records):
@@ -106,7 +106,7 @@ def incident_tab(records):
         st.markdown("#### 1. Alerte (agent Détection)")
         al = rec["alerte"]
         st.write(f"Score d'anomalie : **{al['score']}** ({al['methode']})")
-        st.dataframe(pd.DataFrame(al["top_features"]), hide_index=True, use_container_width=True)
+        st.dataframe(pd.DataFrame(al["top_features"]), hide_index=True, width="stretch")
     with b:
         st.markdown("#### 2. Hypothèse (agent Interprétation)")
         hyp = rec["hypothese"]
@@ -119,7 +119,7 @@ def incident_tab(records):
         st.dataframe(pd.DataFrame([{"": "✅" if p["vraie"] else "❌", "preuve": p["preuve"], "source": p["source"],
                                     "valeur": p["valeur"], "normale": p["baseline"], "condition": p["condition"],
                                     "fenêtre actuelle": p["vraie_maintenant"], "fenêtre d'avant": p["vraie_avant"]}
-                                   for p in rec["preuves"]]), hide_index=True, use_container_width=True)
+                                   for p in rec["preuves"]]), hide_index=True, width="stretch")
     else:
         st.write("Aucune preuve à vérifier (hypothèse « normal »).")
 
@@ -150,9 +150,9 @@ def results_tab():
         st.info("Aucun épisode d'expérience dans les données rejouées.")
         return
     st.markdown("#### Comparaison des 3 configurations (par épisode)")
-    st.dataframe(metrics(ep), hide_index=True, use_container_width=True)
+    st.dataframe(metrics(ep), hide_index=True, width="stretch")
     st.markdown("#### Détail des épisodes")
-    st.dataframe(ep, hide_index=True, use_container_width=True)
+    st.dataframe(ep, hide_index=True, width="stretch")
     st.caption("Le but : EVA-Guard garde un Recall proche de B1, avec beaucoup moins de faux positifs (FPR). "
                "Le prix : un délai de confirmation un peu plus long.")
 

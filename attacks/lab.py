@@ -89,8 +89,22 @@ def victim_health():
     return n_honest, lag
 
 
+LAB_NODES = ("eva-signer", "eva-reference", "eva-honest1", "eva-honest2", "eva-honest3", VICTIM)
+
+
+def ensure_lab_running():
+    """Redémarre les nœuds du labo qui sont arrêtés (ex. une maintenance interrompue par Ctrl+C)."""
+    for c in LAB_NODES:
+        if run("docker", "inspect", "-f", "{{.State.Running}}", c, check=False) != "true":
+            print(f"[labo] {c} était arrêté : on le redémarre")
+            run("docker", "start", c)
+            wait_geth(c)
+
+
 def wait_healthy(timeout=240):
     """Remise en état du labo : la victime doit avoir >= 3 pairs honnêtes et un retard <= 1 bloc."""
+    print("[labo] vérification : la victime est-elle saine ? (jusqu'à 4 min)", flush=True)
+    ensure_lab_running()
     reconnect_victim_to_honest()
     t0, helped = time.time(), False
     while time.time() - t0 < timeout:

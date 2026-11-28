@@ -45,15 +45,19 @@ def restart_peers_start(**_):
     print("[bénin] maintenance : 3 pairs honnêtes s'arrêtent 30 s puis redémarrent")
     peers = ("eva-honest1", "eva-honest2", "eva-honest3")
     lab.run("docker", "stop", "-t", "5", *peers)
-    time.sleep(30)
-    lab.run("docker", "start", *peers)
+    try:
+        time.sleep(30)
+    finally:  # même avec Ctrl+C, on redémarre les pairs
+        lab.run("docker", "start", *peers)
 
 
 def restart_victim_start(**_):
     print("[bénin] maintenance de la victime : arrêt 30 s puis redémarrage")
     lab.run("docker", "stop", "-t", "10", lab.VICTIM)
-    time.sleep(30)
-    lab.run("docker", "start", lab.VICTIM)
+    try:
+        time.sleep(30)
+    finally:  # même avec Ctrl+C, on redémarre la victime
+        lab.run("docker", "start", lab.VICTIM)
 
 
 def tx_burst_start(active: float = 180, **_):

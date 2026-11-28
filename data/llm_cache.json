@@ -4531,5 +4531,261 @@
    "pairs_inconnus",
    "churn_pairs"
   ]
+ },
+ "fcc091c19617c68f": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le CPU est très élevé (34.0958 %) et le nombre de pairs est très bas (2.0) par rapport à la normale, ce qui ressemble à un DoS.",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "txpool_pleine",
+   "cpu_eleve",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
+ },
+ "7d7c6342fa852522": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Un taux élevé de connexions entrantes et un taux de dials P2P anormalement élevé suggèrent un DoS par flooding P2P.",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "p2p_normal"
+  ]
+ },
+ "624ea80141bf6dff": {
+  "hypothese": "eclipse",
+  "confiance": 0.8,
+  "explication": "Le nœud a un taux de pairs honnêtes très bas (0,22) et un nombre élevé de pairs inconnus (7), ce qui suggère une attaque d'eclipse.",
+  "preuves_a_verifier": [
+   "pairs_honnetes",
+   "pairs_inconnus",
+   "churn_pairs",
+   "retard_sync",
+   "pas_de_nouveau_bloc"
+  ]
+ },
+ "625f69030b799bb2": {
+  "hypothese": "eclipse",
+  "confiance": 0.8,
+  "explication": "Le nœud a un taux de pairs honnêtes très bas (22,22 %) et un nombre élevé de pairs inconnus (7). Cela suggère que le nœud est victime d'un eclipse.",
+  "preuves_a_verifier": [
+   "pairs_honnetes",
+   "pairs_inconnus",
+   "churn_pairs",
+   "retard_sync",
+   "pas_de_nouveau_bloc"
+  ]
+ },
+ "95f16cd8fa998e2c": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé, le nombre de transactions en attente est supérieur à la normale, le CPU est élevé et la latence RPC est importante.",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "txpool_pleine",
+   "cpu_eleve",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
+ },
+ "07414d878fdb3953": {
+  "hypothese": "rpc_flood",
+  "confiance": 0.9,
+  "explication": "Le nœud est victime d'un RPC flood, car la latence des requêtes RPC est anormalement élevée (p95 = 134.15 ms, z = 43.84) et les erreurs ou timeouts RPC sont supérieurs à 5 %.",
+  "preuves_a_verifier": [
+   "requetes_rpc",
+   "methodes_lourdes",
+   "erreurs_rpc",
+   "latence_rpc_flood"
+  ]
+ },
+ "301a2922fc45a46a": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé, le nombre de transactions en attente est supérieur à la normale, le CPU est élevé et la latence RPC est importante.",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "txpool_pleine",
+   "cpu_eleve",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
+ },
+ "88fa70f9dc4af214": {
+  "hypothese": "rpc_flood",
+  "confiance": 0.9,
+  "explication": "Le nœud est sous le feu d'un RPC flood, avec une latence RPC p95 de 58.92 ms, soit 18.76 écarts-types au-dessus de la normale. De plus, le temps depuis le dernier bloc est de 49.981 s, soit 16.66 écarts-types au-dessus de la normale.",
+  "preuves_a_verifier": [
+   "requetes_rpc",
+   "methodes_lourdes",
+   "erreurs_rpc",
+   "latence_rpc_flood"
+  ]
+ },
+ "6b91f2ec7abca491": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé (z = 23.39) et le nombre de transactions en attente dépasse la normale (z = 15.0).",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "txpool_pleine",
+   "cpu_eleve",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
+ },
+ "2219eb817f192f05": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé (z = 26.7) et le nombre de connexions entrantes est également élevé (z = 7.0). De plus, le nombre de transactions en attente est également anormalement élevé (z = 17.0).",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "txpool_pleine",
+   "cpu_eleve",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
+ },
+ "013a868f9c6d1cb1": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé, la latence RPC est très élevée et le CPU est élevé. Cela suggère une attaque de type DoS P2P.",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "latence_rpc",
+   "cpu_eleve",
+   "connexions_entrantes"
+  ]
+ },
+ "f690ed6bff409517": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé, le CPU est élevé et la latence RPC est supérieure à 2 fois la normale.",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "cpu_eleve",
+   "latence_rpc"
+  ]
+ },
+ "d9203b8ae9c2c6be": {
+  "hypothese": "rpc_flood",
+  "confiance": 0.9,
+  "explication": "Le nœud a une latence RPC anormale (p95 = 35.9 ms) et une consommation de mémoire anormale (321.7148 MB).",
+  "preuves_a_verifier": [
+   "requetes_rpc",
+   "methodes_lourdes",
+   "erreurs_rpc",
+   "latence_rpc_flood"
+  ]
+ },
+ "55a5ec1a17e50770": {
+  "hypothese": "rpc_flood",
+  "confiance": 0.8,
+  "explication": "Le nœud a un trafic RPC anormalement élevé, avec une latence p95 de 9.3 ms, soit 3,5 fois la normale. Les requêtes RPC sont également très fréquentes, avec une moyenne de 321.4883 MB de mémoire utilisée, soit 2,9 fois la normale.",
+  "preuves_a_verifier": [
+   "requetes_rpc",
+   "latence_rpc_flood",
+   "methodes_lourdes",
+   "erreurs_rpc"
+  ]
+ },
+ "d6e20c753a085f1c": {
+  "hypothese": "rpc_flood",
+  "confiance": 0.8,
+  "explication": "Le nœud a un trafic RPC anormalement élevé, avec une latence p95 de 14.82 ms, soit 5.64 fois la normale. Cela suggère un RPC flood.",
+  "preuves_a_verifier": [
+   "requetes_rpc",
+   "methodes_lourdes",
+   "erreurs_rpc",
+   "latence_rpc_flood"
+  ]
+ },
+ "96d983bd466a8bc9": {
+  "hypothese": "rpc_flood",
+  "confiance": 0.8,
+  "explication": "Le nœud est sous attaque par des requêtes RPC anormales, avec une latence RPC p95 supérieure à 2 fois la normale.",
+  "preuves_a_verifier": [
+   "requetes_rpc",
+   "methodes_lourdes",
+   "erreurs_rpc",
+   "latence_rpc_flood"
+  ]
+ },
+ "2950d80eca4f9613": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé (z = 71.88) et le CPU est également élevé (z = 80.25). Cela suggère une attaque de type DoS P2P.",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "cpu_eleve",
+   "txpool_pleine"
+  ]
+ },
+ "7138d49affd82fc1": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé, ce qui pourrait indiquer un DoS P2P.",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "txpool_pleine",
+   "cpu_eleve",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
+ },
+ "6ed431592bed63aa": {
+  "hypothese": "eclipse",
+  "confiance": 0.8,
+  "explication": "Le nœud a un taux de pairs honnêtes très bas (28,57 %) et un nombre élevé de pairs inconnus (5). Cela suggère que le nœud est victime d'un eclipse.",
+  "preuves_a_verifier": [
+   "pairs_honnetes",
+   "pairs_inconnus",
+   "churn_pairs",
+   "retard_sync"
+  ]
+ },
+ "d5d31f3a8c480cef": {
+  "hypothese": "eclipse",
+  "confiance": 0.8,
+  "explication": "Le nœud a un taux de pairs honnêtes bas (28,57 %) et un nombre élevé de pairs inconnus (5). De plus, il y a un retard de synchronisation de 3 blocs et un temps sans nouveau bloc de 9,94 secondes.",
+  "preuves_a_verifier": [
+   "pairs_honnetes",
+   "pairs_inconnus",
+   "retard_sync",
+   "pas_de_nouveau_bloc"
+  ]
+ },
+ "7b4cedb792dbd984": {
+  "hypothese": "eclipse",
+  "confiance": 0.8,
+  "explication": "Le nœud a un faible pourcentage de pairs honnêtes connus (0,1667) et un nombre élevé de pairs inconnus (5,0), ce qui suggère une attaque d'eclipse.",
+  "preuves_a_verifier": [
+   "pairs_honnetes",
+   "pairs_inconnus",
+   "churn_pairs",
+   "retard_sync",
+   "pas_de_nouveau_bloc"
+  ]
+ },
+ "23445a1834a91e2f": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé (z = 37.06) et le nombre de pairs inconnus est élevé (z = 6.0).",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "pairs_inconnus",
+   "churn_pairs",
+   "cpu_eleve",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
  }
 }

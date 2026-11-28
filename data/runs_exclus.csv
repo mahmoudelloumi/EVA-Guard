@@ -6,3 +6,5 @@ benign_restart_peers_20261126_190851,"ancienne version de la maintenance (redém
 benign_restart_victim_20261126_203501,"test court ; ancienne version (redémarrage < 10 s, invisible à 10 s de résolution)"
 benign_indexer_20261126_203651,"test court ; l'arrêt de l'indexeur a planté (bug corrigé), il a continué après le run"
 dos_tx_20261127_024147,"run 57 de la campagne interrompu (PC éteint pendant la phase post, pas de remise en état)"
+eclipse_20261127_222609,"démo du 27/11 : 3 nœuds honnêtes arrêtés avant le run (maintenance interrompue par Ctrl+C), et 2 runs lancés en même temps"
+eclipse_20261127_222944,"démo du 27/11 : lancé pendant un autre run Eclipse (2 attaques en même temps), labo pas sain avant"

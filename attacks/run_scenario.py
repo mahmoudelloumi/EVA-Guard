@@ -130,10 +130,18 @@ def main():
     if args.scenario not in SCENARIOS:
         sys.exit(f"Scénario inconnu : {args.scenario}. Disponibles : {', '.join(SCENARIOS)}")
     check_services()
-    for i in range(args.repeat):
-        one_run(args)
-        if i < args.repeat - 1:
-            wait(random.uniform(20, 40), "pause entre deux runs")
+    # Un seul run à la fois : deux attaques en même temps faussent tout
+    if lab.CONTEXT_FILE.exists() and time.time() - lab.CONTEXT_FILE.stat().st_mtime < 600:
+        sys.exit(f"ERREUR : un autre run tourne déjà ({lab.CONTEXT_FILE.read_text(encoding='utf-8')}).\n"
+                 "Attends sa fin (« === Fin du run ... === »). S'il a planté, supprime data\\raw\\context.json.")
+    try:
+        for i in range(args.repeat):
+            one_run(args)
+            if i < args.repeat - 1:
+                wait(random.uniform(20, 40), "pause entre deux runs")
+    except KeyboardInterrupt:
+        lab.clear_context()
+        print("\nRun arrêté (Ctrl+C). Le labo sera remis en état au début du prochain run.")
 
 
 if __name__ == "__main__":
