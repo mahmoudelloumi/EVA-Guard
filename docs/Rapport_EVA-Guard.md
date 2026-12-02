@@ -108,13 +108,13 @@ Un **run** joue un scénario en 3 phases : `pre` (normal, 90 s), `active` (attaq
 | Indexeur | bénin | lecture intensive de logs par RPC, 2 à 5 requêtes par seconde | 7 |
 | Normal | normal | rien | 6 |
 
-La campagne principale a enchaîné 66 runs dans un ordre aléatoire (graine fixe 2026) pendant une nuit, sans échec. Avec les runs de mise au point valides, le jeu de données compte 2 990 fenêtres utilisables (environ 8 h 20) et **79 épisodes** : 37 attaques et 42 non-attaques. Les runs défectueux (ancienne version d'une attaque, run interrompu par un arrêt du PC, labo mal remis en état) ne sont pas effacés : ils sont listés avec leur raison dans `data/runs_exclus.csv`.
+La campagne principale a enchaîné 66 runs dans un ordre aléatoire (graine fixe 2026) pendant une nuit. Les 66 runs ont tous été terminés ; un seul, interrompu par un arrêt du PC, a été refait. Avec les runs de mise au point valides, le jeu de données compte 2 990 fenêtres utilisables (environ 8 h 20) et **79 épisodes** : 37 attaques et 42 non-attaques (36 pièges et 6 runs normaux). Un de ces épisodes, un ancien test de pic de transactions, n'a pas de ligne dans `data/labels.csv`. Les runs défectueux (ancienne version d'une attaque, run interrompu par un arrêt du PC, labo mal remis en état) ne sont pas effacés : ils sont listés avec leur raison dans `data/runs_exclus.csv`.
 
 Mesures observées pendant les attaques :
 
 - **Eclipse (10 attaquants) :** pairs honnêtes de 100 % à 0 % en ~40 s, retard de synchronisation qui monte de 2 blocs toutes les 10 s, CPU normal.
-- **DoS transactions (forte) :** mempool de 3 à ~5 000 transactions, trafic P2P entrant de ~450 à ~100 000 octets/s, CPU de ~1 % à 20-29 %.
-- **DoS connexions (forte) :** ~210 connexions entrantes par seconde, CPU de ~1 % à ~43 %, latence RPC p95 de 2,4 à ~8 ms.
+- **DoS transactions (forte) :** mempool jusqu'à ~4 400 transactions, trafic P2P entrant médian de ~105 000 octets/s (~430 en temps normal), CPU médian ~30 % (~87 % en intensité moyenne).
+- **DoS connexions (forte) :** ~194 connexions entrantes par seconde en médiane (223 au maximum), CPU médian ~45 % (54 % au maximum), latence RPC p95 médiane ~8,6 ms.
 
 ## 8. Détection par Machine Learning
 
@@ -163,7 +163,7 @@ Sinon, la décision est **NON CONFIRMÉE**. Le LLM propose et explique ; il ne c
 
 ## 10. Résultats
 
-EVA-Guard supprime toutes les fausses alarmes sans rater d'attaque ; le LLM seul n'en supprime aucune. Les trois systèmes sont rejoués sur les mêmes 79 épisodes, avec le détecteur z-score et le LLM local. Un épisode d'attaque est détecté si au moins une fenêtre des phases active ou post est déclarée « attaque ». Le délai est mesuré depuis le début de la phase active.
+EVA-Guard supprime toutes les fausses alarmes sans rater d'attaque ; le LLM seul n'en supprime aucune. Les trois systèmes sont rejoués sur les mêmes 79 épisodes, avec le détecteur z-score et le LLM local. Un épisode d'attaque est détecté si au moins une fenêtre des phases active ou post est déclarée « attaque ». Le délai est mesuré depuis le début de la phase active. Le type d'attaque confirmé n'entre pas dans le score : il est juste pour 36 attaques sur 37 (une Eclipse a d'abord été confirmée comme DoS). Le délai moyen d'EVA-Guard est de 15 s pour le DoS connexions, 44 s pour le DoS transactions et 65 s pour l'Eclipse (126 s au maximum).
 
 - **B1 :** ML seul (chaque alerte = attaque).
 - **B2 :** ML + LLM/RAG (attaque si le LLM propose une attaque avec une confiance > 0,5).
@@ -177,7 +177,7 @@ EVA-Guard supprime toutes les fausses alarmes sans rater d'attaque ; le LLM seul
 
 Sans LLM (mode règles), EVA-Guard obtient une précision de 0,95 et 2 fausses alarmes, en 34 s. Avec l'Isolation Forest comme détecteur, B1 n'a que 7 fausses alarmes mais rate 11 attaques ; EVA-Guard garde 0 fausse alarme mais son rappel tombe à 0,57, car il ne peut pas confirmer ce que le ML n'a pas vu.
 
-**Le LLM seul est trop sûr de lui.** Il ne répond jamais « normal » et sa confiance vaut toujours au moins 0,8. Une maintenance de pairs devient « eclipse » dans 97 fenêtres sur 97 ; une charge CPU devient « dos_p2p » dans 138 sur 150. C'est pourquoi B2 ne filtre rien. Ensuite, les preuves ne tiennent pas (par exemple, les pairs restants sont 100 % honnêtes) et EVA-Guard répond NON CONFIRMÉE.
+**Le LLM seul est trop sûr de lui.** Il ne répond jamais « normal » et sa confiance vaut toujours au moins 0,8. Une maintenance de pairs devient « eclipse » dans 97 fenêtres sur 97 (8 signatures d'alerte différentes, car les réponses sont en cache) ; une charge CPU devient « dos_p2p » dans 138 sur 150. C'est pourquoi B2 ne filtre rien. Ensuite, les preuves ne tiennent pas (par exemple, les pairs restants sont 100 % honnêtes) et EVA-Guard répond NON CONFIRMÉE.
 
 ### Étude ablative
 
