@@ -4787,5 +4787,289 @@
    "import_lent",
    "connexions_entrantes"
   ]
+ },
+ "eb167c44edb14616": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.9,
+  "explication": "Le trafic P2P entrant est anormalement élevé (z = 171.14) et le CPU est très chargé (z = 42.65).",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "cpu_eleve",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
+ },
+ "57e5c631aee8d9be": {
+  "hypothese": "eclipse",
+  "confiance": 0.8,
+  "explication": "Le nœud a un taux de pairs inconnus élevé et un faible taux de pairs honnêtes connus, ce qui suggère une attaque d'eclipse.",
+  "preuves_a_verifier": [
+   "pairs_inconnus",
+   "pairs_honnetes",
+   "churn_pairs",
+   "retard_sync",
+   "pas_de_nouveau_bloc"
+  ]
+ },
+ "4da1d2d035ecd66d": {
+  "hypothese": "rpc_flood",
+  "confiance": 0.8,
+  "explication": "Le nœud est victime d'un RPC flood, car la latence des requêtes RPC est anormalement élevée (p95 = 83.33 ms, z = 26.9) et les erreurs ou timeouts RPC sont supérieurs à 5 %.",
+  "preuves_a_verifier": [
+   "requetes_rpc",
+   "methodes_lourdes",
+   "erreurs_rpc",
+   "latence_rpc_flood"
+  ]
+ },
+ "b8366e8e3078ca7c": {
+  "hypothese": "eclipse",
+  "confiance": 0.8,
+  "explication": "Le nœud a un taux de pairs honnêtes bas (0,5) et un nombre élevé de pairs inconnus (5), ce qui suggère une attaque d'eclipse.",
+  "preuves_a_verifier": [
+   "pairs_honnetes",
+   "pairs_inconnus",
+   "churn_pairs",
+   "retard_sync"
+  ]
+ },
+ "603ad0c848a5557d": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé, ce qui est une caractéristique d'un DoS P2P.",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "txpool_pleine",
+   "cpu_eleve",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
+ },
+ "4463023a6570c137": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé, ce qui est une caractéristique d'un DoS P2P.",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "txpool_pleine",
+   "cpu_eleve",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
+ },
+ "5cce16ecef9a116a": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé (z = 25.37) et le nombre de transactions en attente dépasse la normale (z = 16.69). De plus, la latence RPC p95 est supérieure à 2 fois la normale (z = 13.51).",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "txpool_pleine",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
+ },
+ "a3b5a7cf1aa67ac2": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé (z = 27.0) et le CPU est élevé (z = 10.94). La latence RPC p95 est également anormalement élevée (z = 21.98).",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "cpu_eleve",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
+ },
+ "47f092e475c5a374": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé, ce qui pourrait indiquer un DoS P2P.",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "txpool_pleine",
+   "cpu_eleve",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
+ },
+ "81f478789f4d9f60": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé (z = 30.13) et le nombre de transactions en attente dépasse la normale (z = 18.0).",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "txpool_pleine",
+   "cpu_eleve",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
+ },
+ "538ce66b8715dd66": {
+  "hypothese": "eclipse",
+  "confiance": 0.8,
+  "explication": "Le nœud a un retard de synchronisation important (22 blocs) et un faible ratio de pairs honnêtes (0 %). Cela suggère que le nœud est victime d'un eclipse.",
+  "preuves_a_verifier": [
+   "retard_sync",
+   "pairs_honnetes",
+   "pairs_inconnus",
+   "churn_pairs"
+  ]
+ },
+ "a59e10c1cc668220": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.9,
+  "explication": "Le trafic P2P entrant est anormalement élevé, ce qui pourrait indiquer un DoS par flooding P2P.",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "cpu_eleve",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
+ },
+ "19068ff7cb8afa94": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé (z = 7.5) et le nombre de transactions en attente est également élevé (z = 6.4). Cela suggère une attaque de type DoS P2P.",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "txpool_pleine",
+   "cpu_eleve",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
+ },
+ "1996913029ef4ae2": {
+  "hypothese": "rpc_flood",
+  "confiance": 0.8,
+  "explication": "Le nœud est victime d'un RPC flood, car la latence des requêtes RPC est anormalement élevée (509.51 ms, z = 168.96) et les erreurs ou timeouts RPC sont supérieurs à 5 %.",
+  "preuves_a_verifier": [
+   "requetes_rpc",
+   "methodes_lourdes",
+   "erreurs_rpc",
+   "latence_rpc_flood"
+  ]
+ },
+ "3560dd0d4ecfbdc3": {
+  "hypothese": "rpc_flood",
+  "confiance": 0.8,
+  "explication": "Le nœud est victime d'un RPC flood, car la latence des requêtes RPC est anormalement élevée (p95 = 1995 ms, z = 664.12) et les erreurs ou timeouts RPC sont supérieurs à 5 %.",
+  "preuves_a_verifier": [
+   "requetes_rpc",
+   "methodes_lourdes",
+   "erreurs_rpc",
+   "latence_rpc_flood"
+  ]
+ },
+ "5c39e8966db45ad7": {
+  "hypothese": "rpc_flood",
+  "confiance": 0.9,
+  "explication": "Le nœud est victime d'un RPC flood, car la latence des requêtes RPC est anormalement élevée (p95 > 2 fois la normale) et les erreurs ou timeouts RPC sont supérieurs à 5 %.",
+  "preuves_a_verifier": [
+   "requetes_rpc",
+   "methodes_lourdes",
+   "erreurs_rpc",
+   "latence_rpc_flood"
+  ]
+ },
+ "59865af2089384bc": {
+  "hypothese": "rpc_flood",
+  "confiance": 0.8,
+  "explication": "Le nœud est victime d'un RPC flood, car la latence des requêtes RPC est anormalement élevée (p95 = 255.34 ms, z = 84.24) et les erreurs ou timeouts RPC sont supérieurs à 5 %.",
+  "preuves_a_verifier": [
+   "requetes_rpc",
+   "methodes_lourdes",
+   "erreurs_rpc",
+   "latence_rpc_flood"
+  ]
+ },
+ "42de6c32af3b40ca": {
+  "hypothese": "eclipse",
+  "confiance": 0.8,
+  "explication": "Le nœud a un taux de pairs honnêtes très bas (22,22 %) et un nombre élevé de pairs inconnus (7). Cela suggère que le nœud est victime d'un eclipse.",
+  "preuves_a_verifier": [
+   "pairs_honnetes",
+   "pairs_inconnus",
+   "churn_pairs",
+   "retard_sync"
+  ]
+ },
+ "75ef5e9187add551": {
+  "hypothese": "eclipse",
+  "confiance": 0.8,
+  "explication": "Le ratio de pairs honnêtes connus est très bas (0,2222) et le nombre de pairs inconnus est élevé (7,0). Cela suggère que le nœud est victime d'un eclipse.",
+  "preuves_a_verifier": [
+   "pairs_honnetes",
+   "pairs_inconnus",
+   "churn_pairs",
+   "retard_sync",
+   "pas_de_nouveau_bloc"
+  ]
+ },
+ "8f7355e64e5d5e46": {
+  "hypothese": "eclipse",
+  "confiance": 0.8,
+  "explication": "L'hypothèse d'un eclipse est la plus probable car le ratio de pairs honnêtes connus est très bas (0,2222) et le nombre de pairs inconnus est élevé (7). Cela suggère que le nœud est sous influence d'un groupe de pairs malveillants.",
+  "preuves_a_verifier": [
+   "pairs_honnetes",
+   "pairs_inconnus",
+   "churn_pairs",
+   "retard_sync",
+   "pas_de_nouveau_bloc"
+  ]
+ },
+ "42729aab7adf2553": {
+  "hypothese": "dos_p2p",
+  "confiance": 0.8,
+  "explication": "Le trafic P2P entrant est anormalement élevé, ce qui est une caractéristique d'un DoS P2P.",
+  "preuves_a_verifier": [
+   "trafic_p2p_entrant",
+   "txpool_pleine",
+   "cpu_eleve",
+   "latence_rpc",
+   "import_lent",
+   "connexions_entrantes"
+  ]
+ },
+ "b0384b231333355f": {
+  "hypothese": "rpc_flood",
+  "confiance": 0.8,
+  "explication": "Le nœud est victime d'un RPC flood, car la latence RPC p95 est supérieure à 2 fois la normale.",
+  "preuves_a_verifier": [
+   "requetes_rpc",
+   "methodes_lourdes",
+   "erreurs_rpc",
+   "latence_rpc_flood"
+  ]
+ },
+ "3530c41b784522a3": {
+  "hypothese": "rpc_flood",
+  "confiance": 0.8,
+  "explication": "Le nœud est victime d'un RPC flood, car la latence des requêtes RPC est anormalement élevée (143.53 ms, z = 46.97) et plus de 50 % des requêtes sont des méthodes lourdes.",
+  "preuves_a_verifier": [
+   "requetes_rpc",
+   "methodes_lourdes",
+   "erreurs_rpc",
+   "latence_rpc_flood"
+  ]
+ },
+ "bb3450016450ee78": {
+  "hypothese": "eclipse",
+  "confiance": 0.8,
+  "explication": "L'hypothèse d'un eclipse est la plus probable car le ratio de pairs honnêtes connus est très bas (0,3) et le nombre de pairs inconnus est élevé (7). Cela suggère que le nœud est sous influence d'un groupe de pairs malveillants.",
+  "preuves_a_verifier": [
+   "pairs_honnetes",
+   "pairs_inconnus",
+   "churn_pairs",
+   "retard_sync",
+   "pas_de_nouveau_bloc"
+  ]
  }
 }

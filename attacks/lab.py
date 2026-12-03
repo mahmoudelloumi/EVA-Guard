@@ -101,10 +101,20 @@ def ensure_lab_running():
             wait_geth(c)
 
 
+def remove_attackers():
+    """Supprime les attaquants oubliés (ex. une attaque arrêtée par Ctrl+C : ils restaient connectés à la victime)."""
+    names = [n for n in run("docker", "ps", "-a", "--filter", "name=eva-attacker", "--format", "{{.Names}}").splitlines()
+             if n.startswith("eva-attacker")]
+    if names:
+        print(f"[labo] {len(names)} attaquants oubliés : on les supprime")
+        run("docker", "rm", "-f", *names, check=False)
+
+
 def wait_healthy(timeout=240):
     """Remise en état du labo : la victime doit avoir >= 3 pairs honnêtes et un retard <= 1 bloc."""
     print("[labo] vérification : la victime est-elle saine ? (jusqu'à 4 min)", flush=True)
     ensure_lab_running()
+    remove_attackers()
     reconnect_victim_to_honest()
     t0, helped = time.time(), False
     while time.time() - t0 < timeout:

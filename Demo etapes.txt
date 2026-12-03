@@ -1,0 +1,161 @@
+==============================================================
+            EVA-GUARD : LES ETAPES DE LA DEMO
+==============================================================
+
+REGLES IMPORTANTES
+  - Un seul scénario à la fois.
+  - PAS de Ctrl+C dans le terminal des scénarios.
+  - Attends toujours "=== Fin du run ... ===" avant le suivant.
+  - Branche le chargeur. Filme une répétition (plan B).
+
+
+--------------------------------------------------------------
+ETAPE 1 : PREPARER LE LABO (30 min avant)
+--------------------------------------------------------------
+Ouvre Docker Desktop, puis un terminal PowerShell :
+
+    cd C:\EVA-Guard
+
+    docker compose -f infra/docker-compose.yml up -d
+
+    ollama list
+
+        -> tu dois voir : llama3.1:8b
+
+    .venv\Scripts\python infra\check_network.py
+
+        -> tu dois voir : 0 ou 1 bloc de retard, et 5 pairs
+
+ATTENTION : si le retard est un grand nombre (même négatif, par
+exemple -5462), attends 4 à 5 min et relance check_network.py.
+Le message "Tout est bon" ne suffit pas.
+
+
+--------------------------------------------------------------
+ETAPE 2 : OUVRIR 5 TERMINAUX (laisse-les ouverts)
+--------------------------------------------------------------
+Dans chaque terminal, tape d'abord :   cd C:\EVA-Guard
+
+Terminal 1 (proxy RPC) :
+    .venv\Scripts\python collector\rpc_proxy.py
+
+Terminal 2 (collecteur) :
+    .venv\Scripts\python collector\collector.py
+
+Terminal 3 (trafic normal) :
+    .venv\Scripts\python traffic\generator.py
+
+Terminal 4 (les 5 agents) :
+    .venv\Scripts\python agents\run.py
+
+Terminal 5 (dashboard) :
+    .venv\Scripts\streamlit run dashboard\app.py
+
+
+--------------------------------------------------------------
+ETAPE 3 : OUVRIR LES PAGES ET VERIFIER
+--------------------------------------------------------------
+    Dashboard : http://localhost:8501
+    Grafana   : http://127.0.0.1:3000
+
+Attends 3 min de calme, puis F5 sur le dashboard.
+Tu dois voir :
+    [ ] carte verte "Normal"
+    [ ] Pairs = 5
+    [ ] Pairs honnêtes = 100 %
+    [ ] Retard de sync = 0 ou 1 bloc
+    [ ] pas de bandeau bleu de retard
+
+
+--------------------------------------------------------------
+ETAPE 4 : SCENARIO 1 = LE PIEGE (maintenance), environ 4 min
+--------------------------------------------------------------
+Terminal 6 :
+    cd C:\EVA-Guard
+
+    .venv\Scripts\python attacks\run_scenario.py benign_restart_peers --pre 30 --active 90 --post 90
+
+Ce que tu dis :
+    "3 noeuds honnêtes s'arrêtent 30 secondes. Le ML donne
+     l'alerte, une hypothèse est proposée, mais les preuves ne
+     suffisent pas : NON CONFIRMEE."
+
+Résultat attendu : carte JAUNE, pas de carré rouge EVA-Guard.
+
+Attends : === Fin du run ... ===
+
+
+--------------------------------------------------------------
+ETAPE 5 : SCENARIO 2 = LA VRAIE ATTAQUE (Eclipse), environ 5 min
+--------------------------------------------------------------
+Terminal 6 :
+    .venv\Scripts\python attacks\run_scenario.py eclipse --pre 30 --active 180 --post 90
+
+Ce que tu dis :
+    "10 attaquants entourent la victime. Les pairs honnêtes
+     tombent à 0 %, le retard monte, plusieurs sources sont
+     d'accord : ATTAQUE CONFIRMEE."
+
+Résultat attendu : carte ROUGE, en moyenne 80 s après le début
+(parfois 2 min). Pendant l'attente, commente les courbes.
+
+La carte peut passer de rouge à jaune puis rouge : chaque
+fenêtre de 10 s est jugée seule. Montre "Qui crie attaque ?".
+
+Ensuite, onglet Incident, et active :
+    "Montrer la dernière attaque CONFIRMEE"
+Montre : alerte -> hypothèse -> preuves -> décision -> rapport.
+
+Attends : === Fin du run ... ===
+
+
+--------------------------------------------------------------
+QUESTIONS POSSIBLES DU JURY
+--------------------------------------------------------------
+Pourquoi "proposée par : règles" ?
+    Le LLM local met 20 à 60 s. Les règles répondent tout de
+    suite, et le LLM travaille derrière. Le LLM ne décide pas.
+
+Les 42 s du rapport, c'est quoi ?
+    Le délai moyen de décision, mesuré en rejouant les données.
+    Il ne compte pas le temps de calcul du LLM.
+
+Le LLM peut se tromper ?
+    Oui. C'est pour ça qu'il propose seulement. Ce sont les
+    preuves qui décident : 3 preuves, 2 sources, 2 fenêtres.
+
+
+--------------------------------------------------------------
+SI CA BLOQUE
+--------------------------------------------------------------
+"proxy RPC / collecteur ne tourne pas"
+    -> relance les terminaux 1 et 2
+
+"un autre run tourne déjà"
+    -> attends sa fin. S'il a planté, supprime :
+       data\raw\context.json
+
+Il attend "la victime est-elle saine ?"
+    -> normal, jusqu'à 4 min. Ne relance pas.
+
+Bandeau bleu avec un grand retard
+    -> Terminal 4 : Ctrl+C, puis relance agents\run.py
+
+Le dashboard est bizarre
+    -> F5
+
+Ollama ne marche pas (sans LLM, plan de secours). Terminal 4 :
+    $env:EVA_LLM="off"
+    .venv\Scripts\python agents\run.py
+
+
+--------------------------------------------------------------
+A LA FIN
+--------------------------------------------------------------
+1. Ctrl+C dans les 5 terminaux.
+2. Arrête le labo :
+
+    docker compose -f infra/docker-compose.yml stop
+
+3. Eteins le PC seulement après (sinon long rattrapage au
+   prochain démarrage).

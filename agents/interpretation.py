@@ -16,6 +16,11 @@ Trois modes (variable EVA_LLM) :
 Dans les deux modes LLM, le modèle reçoit les documents trouvés par le RAG (rag/playbooks).
 Les réponses du LLM sont mises en cache (data/llm_cache.json) : rejouer une expérience est instantané.
 
+En DIRECT (agents/run.py), le LLM local met 20 à 60 s par appel, mais une fenêtre arrive toutes les
+10 s. ARRIERE_PLAN = True : si la réponse n'est pas en cache, les règles répondent tout de suite et le
+LLM travaille dans un autre thread (un seul appel à la fois). Sa réponse sert aux fenêtres suivantes de
+même signature. Le champ « mode » dit toujours qui a répondu. Le replay (évaluation) n'utilise pas ça.
+
 ⚠ Le LLM propose et explique. Il ne confirme JAMAIS une attaque : c'est la règle (agent 4) qui décide.
 """
 
@@ -23,6 +28,7 @@ import hashlib
 import json
 import os
 import sys
+import threading
 
 from common import ROOT
 from correlation import PREUVES, preuves_pour
@@ -35,6 +41,8 @@ OLLAMA_MODEL = os.environ.get("EVA_OLLAMA_MODEL", "llama3.1:8b")
 OLLAMA_URL = os.environ.get("EVA_OLLAMA_URL", "http://127.0.0.1:11434")
 LLM_MODE = os.environ.get("EVA_LLM", "auto")  # auto | ollama | claude | off
 CACHE_FILE = ROOT / "data" / "llm_cache.json"
+ARRIERE_PLAN = False  # mis à True par agents/run.py en direct
+THREADS_DIRECT = int(os.environ.get("EVA_OLLAMA_THREADS", "4"))  # en direct : ne pas prendre tout le CPU du labo
 HYPOTHESES = ["eclipse", "dos_p2p", "rpc_flood", "normal"]
 
 # Quelles features « pointent » vers quelle attaque (+1 = la feature monte, -1 = elle baisse)
@@ -70,6 +78,8 @@ SCHEMA = {
 _llm_disabled_reason = None
 _backend_choice = "?"
 _client = None
+_cache_lock = threading.Lock()
+_thread_llm = None
 
 
 # ---------------------------------------------------------------- mode « règles »
@@ -139,7 +149,8 @@ _nouveaux_appels = 0
 
 def _load_cache():
     try:
-        return json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+        with _cache_lock:
+            return json.loads(CACHE_FILE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 
@@ -157,8 +168,26 @@ def _cached(model, alerte, use_rag, ask):
     cache = _load_cache()  # relu juste avant d'écrire
     cache[key] = result
     CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    CACHE_FILE.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
+    with _cache_lock:
+        CACHE_FILE.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
     return result
+
+
+def _demander_en_fond(model, alerte, use_rag, ask):
+    """Direct : lance l'appel LLM dans un thread. Un seul à la fois : sinon on ne fait rien, pas de file d'attente."""
+    global _thread_llm
+
+    def travail():
+        global _llm_disabled_reason
+        try:
+            _cached(model, alerte, use_rag, ask)
+        except Exception as e:
+            _llm_disabled_reason = f"{type(e).__name__}: {str(e)[:120]}"
+            print(f"[interprétation] LLM indisponible ({_llm_disabled_reason}) -> mode règles", file=sys.stderr)
+
+    if _thread_llm is None or not _thread_llm.is_alive():
+        _thread_llm = threading.Thread(target=travail, daemon=True)
+        _thread_llm.start()
 
 
 # ---------------------------------------------------------------- mode « ollama » (local)
@@ -169,7 +198,7 @@ def _ask_ollama(alerte, docs):
 
     r = requests.post(f"{OLLAMA_URL}/api/chat", timeout=600, json={
         "model": OLLAMA_MODEL, "stream": False, "format": SCHEMA,  # sortie JSON forcée par le schéma
-        "options": {"temperature": 0, "num_ctx": 4096},
+        "options": {"temperature": 0, "num_ctx": 4096, **({"num_thread": THREADS_DIRECT} if ARRIERE_PLAN else {})},
         "messages": [{"role": "system", "content": SYSTEM},
                      {"role": "user", "content": _prompt(alerte, docs)}]})
     r.raise_for_status()
@@ -229,10 +258,14 @@ def interpret(alerte: dict, use_rag: bool = True) -> dict:
     if _backend_choice and _llm_disabled_reason is None:
         try:
             if _backend_choice == "ollama":
-                hyp = _cached(f"ollama:{OLLAMA_MODEL}", alerte, use_rag, lambda: _ask_ollama(alerte, docs))
-                return {**hyp, "sources_rag": sources, "mode": f"llm (ollama {OLLAMA_MODEL})"}
-            hyp = _cached(MODEL, alerte, use_rag, lambda: _ask_claude(alerte, docs))
-            return {**hyp, "sources_rag": sources, "mode": f"llm ({MODEL})"}
+                model, mode, ask = f"ollama:{OLLAMA_MODEL}", f"llm (ollama {OLLAMA_MODEL})", lambda: _ask_ollama(alerte, docs)
+            else:
+                model, mode, ask = MODEL, f"llm ({MODEL})", lambda: _ask_claude(alerte, docs)
+            if ARRIERE_PLAN and _cache_key(alerte, model, use_rag) not in _load_cache():
+                _demander_en_fond(model, alerte, use_rag, ask)
+                return {**interpret_rules(alerte), "sources_rag": sources, "mode": "regles (le LLM réfléchit)"}
+            hyp = _cached(model, alerte, use_rag, ask)
+            return {**hyp, "sources_rag": sources, "mode": mode}
         except Exception as e:  # pas de clé, pas de serveur, refus... -> mode règles pour la suite
             _llm_disabled_reason = f"{type(e).__name__}: {str(e)[:120]}"
             print(f"[interprétation] LLM indisponible ({_llm_disabled_reason}) -> mode règles", file=sys.stderr)

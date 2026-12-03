@@ -22,6 +22,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import DECISIONS_FILE, RAW_DIR, ROOT, load_baseline  # noqa: E402
+import interpretation  # noqa: E402
 from graph import process  # noqa: E402
 
 HISTORY = 6  # nombre de fenêtres gardées pour la persistance
@@ -75,6 +76,7 @@ def short(rec):
     return (f"{(rec['timestamp'] or '')[11:19]} [{rec['scenario']}/{rec['phase']}] "
             f"B1={'ALERTE' if rec['b1'] else '-':6} B2={'ATTAQUE' if rec['b2'] else '-':7} "
             f"EVA={rec['decision']:14} hyp={hyp.get('hypothese', '-')}"
+            + (f" [{'LLM' if str(hyp.get('mode')).startswith('llm') else 'règles'}]" if hyp else "")
             + (f" ({rec['confirmation'].get('preuves_vraies')}/{rec['confirmation'].get('preuves_total')} preuves)" if rec["confirmation"] else ""))
 
 
@@ -86,6 +88,7 @@ def rows_of(df):
 
 
 def live(config):
+    interpretation.ARRIERE_PLAN = True  # le LLM ne bloque plus la file (les règles répondent en attendant)
     baseline = load_baseline()
     print(f"EVA-Guard en direct (baseline : {baseline['n_windows']} fenêtres normales) -> {DECISIONS_FILE.relative_to(ROOT)}")
     current_file, done, history, incident = None, 0, [], new_incident()
